@@ -5,8 +5,8 @@ Data and code for the proof-of-concept analysis in:
 > Sun A-C. Measuring around rhythm: a perspective on the interval structure of technical actions in taekwondo and
 > combat-sport performance analysis. *International Journal of Sports Science & Coaching* (manuscript SPO-26-1694).
 
-Everything reported in Section 5.6, Table 3 and Figure 1 of the article, and in Section S3 of its Supplementary
-Material, is produced by the five scripts in this folder from the two event logs in `data/`.
+Everything reported in Sections 5.6 and 5.7, Table 3 and Figure 1 of the article, and in Section S3 of its
+Supplementary Material, is produced by the six scripts in this folder from the two event logs in `data/`.
 
 ## Contents
 
@@ -20,7 +20,8 @@ Material, is produced by the five scripts in this folder from the two event logs
 | `03_dyad_drift_censoring.py` | Dyadic dependence and conditional individual components; within-round drift with exact confidence intervals and a log-linear Poisson trend; Kaplan–Meier estimates with interrupted intervals as censored |
 | `04_interrater.py` | Agreement between the two codings: optimal one-to-one matching at several windows, kappa, limits of agreement, raw- and log-scale ICC within and between exchanges |
 | `05_figure1.py` | Figure 1 (PDF, PNG and 300 dpi TIFF) |
-| `run_all.sh` | Runs the five scripts in order |
+| `06_null_models_and_sensitivity.py` | Null models for the dyadic statistics (one athlete's series shifted; each athlete's intervals permuted); single-process interval models (exponential, gamma, Weibull, log-normal) against the two-component mixture; the three tempo estimators and bounds for interrupted intervals |
+| `run_all.sh` | Runs the six scripts in order |
 | `out/` | Outputs written by the scripts (CSV and JSON); included so that results can be inspected without running anything |
 | `fig/` | Figure 1 as produced by `05_figure1.py` |
 
@@ -32,7 +33,8 @@ bash run_all.sh
 ```
 
 Python 3.10 or later. The analysis was run with numpy 2.5, pandas 3.0, scipy 1.18, scikit-learn 1.9 and matplotlib 3.11.
-Random seeds are fixed (bootstrap, mixture model, figure jitter), so the outputs are reproducible. Figure 1 uses the
+Random seeds are fixed (bootstrap, surrogates, mixture model, figure jitter), so the outputs are reproducible. The last
+script takes about a minute. Figure 1 uses the
 Liberation Sans font; matplotlib substitutes its default font if it is not installed.
 
 ## The event logs
@@ -65,8 +67,16 @@ which command was given.
 - **Within-round drift, D**: onset count in the final third of effective time divided by the count in the first third,
   with an exact (conditional binomial) confidence interval; and the end-to-start rate ratio of an inhomogeneous Poisson
   process with log-linear rate fitted to all onset times of the round.
-- **Tempo with censoring**: completed intervals divided by total time at risk (completed intervals plus waiting times up
-  to an interruption), per minute.
+- **Tempo**: three estimators are computed. *Count-based* (recommended in the article): onsets divided by effective
+  time, per minute, with an exact Poisson confidence interval. *Exclusion-based*: the reciprocal of the mean completed
+  interval. *Time-at-risk*: completed intervals divided by completed intervals plus the waiting times up to an
+  interruption. They coincide when play is uninterrupted.
+- **Bounds for interrupted intervals**: the Kaplan–Meier estimate assumes that an interruption is unrelated to how long
+  the interval would have lasted. The quartiles are therefore also computed under the two extremes: every interrupted
+  interval ended when it was interrupted, or would have outlasted every interval observed in that series.
+- **Null models**: surrogates in which Athlete B's onsets are shifted circularly within the round by a random offset
+  (two independent series superimposed), and surrogates in which each athlete keeps her first onset in every stretch of
+  play and her own intervals in random order. Each dyadic statistic is recomputed on 5,000 surrogates of each kind.
 
 ## Caveats
 
