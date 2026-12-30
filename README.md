@@ -18,7 +18,7 @@ Supplementary Material, is produced by the six scripts in this folder from the t
 | `01_metrics.py` | Interval series and summary statistics for each athlete and for the dyad; bootstrap confidence intervals; restart latency |
 | `02_exchanges.py` | Provisional exchange threshold (mixture model and alternative estimates), exchange segmentation, own-burst shares, scoring-capable subseries |
 | `03_dyad_drift_censoring.py` | Dyadic dependence and conditional individual components; within-round drift with exact confidence intervals and a log-linear Poisson trend; Kaplan–Meier estimates with interrupted intervals as censored |
-| `04_interrater.py` | Agreement between the two codings: optimal one-to-one matching at several windows, kappa, limits of agreement, raw- and log-scale ICC within and between exchanges |
+| `04_interrater.py` | Agreement between the two codings: optimal one-to-one matching at several windows, kappa, limits of agreement, raw- and log-scale ICC within and between exchanges; each coding's derived metrics, including the count-based tempo and its difference between codings |
 | `05_figure1.py` | Figure 1 (PDF, PNG and 300 dpi TIFF) |
 | `06_null_models_and_sensitivity.py` | Null models for the dyadic statistics (one athlete's series shifted; each athlete's intervals permuted); single-process interval models (exponential, gamma, Weibull, log-normal) against the two-component mixture; the three tempo estimators and bounds for interrupted intervals |
 | `run_all.sh` | Runs the six scripts in order |
@@ -70,7 +70,8 @@ which command was given.
 - **Tempo**: three estimators are computed. *Count-based* (recommended in the article): onsets divided by effective
   time, per minute, with an exact Poisson confidence interval. *Exclusion-based*: the reciprocal of the mean completed
   interval. *Time-at-risk*: completed intervals divided by completed intervals plus the waiting times up to an
-  interruption. They coincide when play is uninterrupted.
+  interruption. They coincide when play is uninterrupted. The count-based tempo of each coding, and its difference
+  between the two codings, are written to `out/interrater.json` (`tempo_count`, `tempo_count_diff`).
 - **Bounds for interrupted intervals**: the Kaplan–Meier estimate assumes that an interruption is unrelated to how long
   the interval would have lasted. The quartiles are therefore also computed under the two extremes: every interrupted
   interval ended when it was interrupted, or would have outlasted every interval observed in that series.

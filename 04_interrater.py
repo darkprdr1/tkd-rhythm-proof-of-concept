@@ -166,6 +166,7 @@ for name, e, a in (("c1", e1, a1), ("c2", e2, a2)):
             t = sub.eff.values
             n1, n3 = int((t < L / 3).sum()), int((t >= 2 * L / 3).sum())
             d[f"{ath}R{rnd}"] = dict(onsets=len(sub), **{k: v for k, v in describe(x).items() if k in ("n", "median", "q1", "q3", "cv", "tempo")},
+                                     tempo_count=60 * len(sub) / L,  # onsets per minute of effective time (the estimator recommended in the article)
                                      thirds=[n1, len(sub) - n1 - n3, n3], D=n3 / n1)
         m = merged_onsets(a[a["round"] == rnd])
         groups, ex = segment_exchanges(m, THETA)
@@ -180,6 +181,9 @@ for name, e, a in (("c1", e1, a1), ("c2", e2, a2)):
                               opened_B=sum(1 for g in joint if m.who[g[0]] == "B") / len(joint))
     derived[name] = d
 res["derived"] = derived
+# agreement of the count-based tempo between the two codings, per athlete and round
+res["tempo_count_diff"] = {k: derived["c2"][k]["tempo_count"] - derived["c1"][k]["tempo_count"] for k in ("AR1", "AR2", "BR1", "BR2")}
+res["tempo_count_max_abs_diff"] = max(abs(v) for v in res["tempo_count_diff"].values())
 
 json.dump(res, open(OUT / "interrater.json", "w"), indent=1, default=float)
 
@@ -191,6 +195,8 @@ for k in ("agreement_0.5", "agreement_0.3", "agreement_0.3_offset_removed"):
 for k in ("intervals_0.5", "intervals_0.3"):
     for kk, v in res[k].items():
         print(k, kk, {a: (round(b, 3) if isinstance(b, float) else [round(x, 2) for x in b] if isinstance(b, list) else b) for a, b in v.items()})
+print("count-based tempo, c1 / c2:", {k: (round(derived["c1"][k]["tempo_count"], 1), round(derived["c2"][k]["tempo_count"], 1)) for k in ("AR1", "AR2", "BR1", "BR2")},
+      "| largest difference %.1f per min" % res["tempo_count_max_abs_diff"])
 for s in ("AR1", "AR2", "BR1", "BR2", "ABR1", "ABR2"):
     print(s, {k: (round(v, 2) if isinstance(v, float) else v) for k, v in derived["c1"][s].items()}, "\n    ",
           {k: (round(v, 2) if isinstance(v, float) else v) for k, v in derived["c2"][s].items()})
